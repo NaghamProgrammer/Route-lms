@@ -1,0 +1,26 @@
+services:
+  oracle:
+    image: gvenzl/oracle-free:slim
+    container_name: lms-oracle
+    ports:
+      - "1522:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      APP_USER: ${APP_USER}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD}
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7
+    container_name: lms-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  oracle-data:
