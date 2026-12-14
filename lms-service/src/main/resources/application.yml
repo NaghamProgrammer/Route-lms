@@ -1,6 +1,9 @@
 spring:
   application:
     name: lms-service
+  sql:
+    init:
+      mode: always
   jpa:
     hibernate:
       ddl-auto: validate
