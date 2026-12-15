@@ -8,6 +8,10 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.BatchSize;
+
+
+@BatchSize(size = 50)
 @Entity
 @Table(name = "users")
 @Getter

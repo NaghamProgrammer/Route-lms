@@ -14,6 +14,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+
+import org.hibernate.annotations.BatchSize;
+
 @Entity
 @Table(name = "courses")
 @Getter
@@ -48,6 +51,8 @@ public class Course {
     @JoinColumn(name = "prerequisite_id")
     private Course prerequisite;
 
+
+    @BatchSize(size = 50)
     @ManyToMany
     @JoinTable(
             name = "course_tags",
