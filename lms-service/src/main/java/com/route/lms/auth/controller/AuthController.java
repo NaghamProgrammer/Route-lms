@@ -1,5 +1,8 @@
 package com.route.lms.auth.controller;
 
+import com.route.lms.auth.dto.LoginRequest;
+import com.route.lms.auth.dto.LoginResponse;
+import com.route.lms.auth.service.AuthService;
 import com.route.lms.user.dto.RegisterRequest;
 import com.route.lms.user.dto.UserResponse;
 import com.route.lms.user.service.UserService;
@@ -22,11 +25,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final UserService userService;
+    private final AuthService authService;
 
     @Operation(summary = "Register a new student account")
     @SecurityRequirements
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.register(request));
+    }
+
+    @Operation(summary = "Log in and receive an access token")
+    @SecurityRequirements
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
     }
 }

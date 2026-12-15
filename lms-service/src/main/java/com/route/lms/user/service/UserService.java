@@ -27,6 +27,20 @@ public class UserService {
                 request.password(), request.phone(), Role.STUDENT));
     }
 
+
+    @Transactional
+    public UserResponse createInstructor(RegisterRequest request) {
+        return UserResponse.from(createUser(request.fullName(), request.email(),
+                request.password(), request.phone(), Role.INSTRUCTOR));
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse getProfile(Long userId) {
+        return userRepository.findById(userId)
+                .map(UserResponse::from)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
+    }
+
     // Shared with "create instructor" later, so it takes the role as a parameter
     User createUser(String fullName, String email, String rawPassword, String phone, Role role) {
         String normalizedEmail = email.trim().toLowerCase();
