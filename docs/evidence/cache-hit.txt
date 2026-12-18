@@ -1,0 +1,1 @@
+Second call to GET /courses/{id} printed no SQL (served from Redis)
