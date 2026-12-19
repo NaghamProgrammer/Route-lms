@@ -1,7 +1,9 @@
 package com.route.lms.cohort.controller;
 
 import com.route.lms.cohort.dto.CohortResponse;
+import com.route.lms.cohort.dto.LeaderboardEntryResponse;
 import com.route.lms.cohort.service.CohortService;
+import com.route.lms.cohort.service.LeaderboardService;
 import com.route.lms.enrollment.dto.EnrollmentResponse;
 import com.route.lms.enrollment.service.EnrollmentService;
 import com.route.lms.security.AuthUser;
@@ -29,6 +31,7 @@ public class CohortController {
 
     private final CohortService cohortService;
     private final EnrollmentService enrollmentService;
+    private final LeaderboardService leaderboardService;
 
     @Operation(summary = "List OPEN cohorts, optionally for one course")
     @GetMapping
@@ -41,5 +44,13 @@ public class CohortController {
     @PostMapping("/{id}/enrollments")
     public ResponseEntity<EnrollmentResponse> enroll(@PathVariable Long id, @AuthenticationPrincipal AuthUser user) {
         return ResponseEntity.status(HttpStatus.CREATED).body(enrollmentService.enroll(id, user));
+    }
+
+    @Operation(summary = "Top 10 students by final grade (the cohort's students and its instructor)")
+    @PreAuthorize("hasAnyRole('STUDENT','INSTRUCTOR')")
+    @GetMapping("/{id}/leaderboard")
+    public List<LeaderboardEntryResponse> leaderboard(@PathVariable Long id,
+                                                      @AuthenticationPrincipal AuthUser user) {
+        return leaderboardService.top(id, user);
     }
 }

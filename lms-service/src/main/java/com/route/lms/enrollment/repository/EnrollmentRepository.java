@@ -16,6 +16,10 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     boolean existsByStudentIdAndCohortId(Long studentId, Long cohortId);
 
+    boolean existsByStudentIdAndCohortIdAndStatus(Long studentId, Long cohortId, EnrollmentStatus status);
+
+    boolean existsByStudentIdAndCohortIdAndStatusNot(Long studentId, Long cohortId, EnrollmentStatus status);
+
     long countByCohortIdAndStatus(Long cohortId, EnrollmentStatus status);
 
     // Has this student passed any cohort of the given course?
@@ -31,7 +35,11 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
     @EntityGraph(attributePaths = "student")
     Page<Enrollment> findByCohortIdAndStatusNot(Long cohortId, EnrollmentStatus status, Pageable pageable);
 
-    boolean existsByStudentIdAndCohortIdAndStatus(Long studentId, Long cohortId, EnrollmentStatus status);
+    // Used when closing a cohort: the active enrollments with their students
+    @EntityGraph(attributePaths = "student")
+    List<Enrollment> findByCohortIdAndStatus(Long cohortId, EnrollmentStatus status);
 
-    boolean existsByStudentIdAndCohortIdAndStatusNot(Long studentId, Long cohortId, EnrollmentStatus status);
+    // Used by the leaderboard: enrollments that already have a final grade
+    @EntityGraph(attributePaths = "student")
+    List<Enrollment> findByCohortIdAndFinalGradeIsNotNull(Long cohortId);
 }

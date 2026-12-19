@@ -19,4 +19,10 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
 
     @EntityGraph(attributePaths = "student")
     List<Submission> findByAssignmentIdOrderBySubmittedAtAsc(Long assignmentId);
+
+    // One query for the whole cohort: who scored what on which assignment
+    @Query("select new com.route.lms.assignment.repository.SubmissionScoreRow("
+            + "s.student.id, s.assignment.id, s.finalScore) "
+            + "from Submission s where s.assignment.cohort.id = :cohortId")
+    List<SubmissionScoreRow> findScoreRowsByCohortId(@Param("cohortId") Long cohortId);
 }

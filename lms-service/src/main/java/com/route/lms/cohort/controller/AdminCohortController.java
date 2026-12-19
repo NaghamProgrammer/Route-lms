@@ -1,8 +1,10 @@
 package com.route.lms.cohort.controller;
 
+import com.route.lms.cohort.dto.CloseCohortResponse;
 import com.route.lms.cohort.dto.CohortRequest;
 import com.route.lms.cohort.dto.CohortResponse;
 import com.route.lms.cohort.dto.CohortStatusRequest;
+import com.route.lms.cohort.service.CohortClosingService;
 import com.route.lms.cohort.service.CohortService;
 import com.route.lms.common.dto.PageResponse;
 import com.route.lms.enrollment.dto.RosterEntryResponse;
@@ -32,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminCohortController {
 
     private final CohortService cohortService;
+    private final CohortClosingService cohortClosingService;
     private final EnrollmentService enrollmentService;
 
     @Operation(summary = "Open a cohort for a published course (ADMIN only)")
@@ -46,6 +49,13 @@ public class AdminCohortController {
     @PatchMapping("/{id}/status")
     public CohortResponse changeStatus(@PathVariable Long id, @Valid @RequestBody CohortStatusRequest request) {
         return cohortService.changeStatus(id, request.status());
+    }
+
+    @Operation(summary = "Close a cohort: final grades, pass/fail and certificates (ADMIN only)")
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/{id}/close")
+    public CloseCohortResponse close(@PathVariable Long id) {
+        return cohortClosingService.close(id);
     }
 
     @Operation(summary = "Cohort roster, paginated (ADMIN or the course's instructor)")
