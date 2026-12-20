@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@//localhost:1522/FREEPDB1}
+    username: ${DB_USER:notify_user}
+    password: ${DB_PASSWORD}
+  jpa:
+    show-sql: true
