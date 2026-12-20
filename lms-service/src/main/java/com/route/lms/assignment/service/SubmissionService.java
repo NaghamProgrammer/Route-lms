@@ -28,6 +28,9 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.route.lms.assignment.event.SubmissionGradedEvent;
+import org.springframework.context.ApplicationEventPublisher;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -38,6 +41,7 @@ public class SubmissionService {
     private final EnrollmentRepository enrollmentRepository;
     private final UserRepository userRepository;
     private final LatePolicyFactory latePolicyFactory;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public SubmissionResponse submit(Long assignmentId, SubmissionRequest request, AuthUser currentUser) {
@@ -97,6 +101,8 @@ public class SubmissionService {
         submission.setFeedback(request.feedback().trim());
         submission.setStatus(SubmissionStatus.GRADED);
         Submission saved = submissionRepository.save(submission);
+        eventPublisher.publishEvent(new SubmissionGradedEvent(saved.getId(), submission.getStudent().getId(),
+                assignment.getTitle(), saved.getFinalScore()));
         log.info("Submission graded: id={} by user={}", submissionId, currentUser.id());
         return SubmissionResponse.from(saved);
     }

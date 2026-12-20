@@ -28,3 +28,8 @@ app:
   login:
     max-failed-attempts: 5
     lockout-minutes: 15
+  notification:
+    base-url: ${NOTIFICATION_URL:http://localhost:8081}
+    internal-key: ${INTERNAL_API_KEY}
+    timeout-seconds: 5
+    max-concurrent-calls: 5
