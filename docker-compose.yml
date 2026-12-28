@@ -1,15 +1,19 @@
+# Starts the whole system:  docker compose up --build
+# Every ${VAR:-default} can be overridden in a .env file next to this file.
+# The defaults are for LOCAL use only. On a server, put real secrets in .env.
+
 services:
   oracle:
     image: gvenzl/oracle-free:slim
     container_name: lms-oracle
     ports:
-      - "1522:1521"
+      - "127.0.0.1:1522:1521"   # reachable from this machine only
     environment:
-      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
-      APP_USER: ${APP_USER}
-      APP_USER_PASSWORD: ${APP_USER_PASSWORD}
-      NOTIFY_DB_USER: ${NOTIFY_DB_USER}
-      NOTIFY_DB_PASSWORD: ${NOTIFY_DB_PASSWORD}
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-OracleAdmin123}
+      APP_USER: ${APP_USER:-lms}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:-LmsPass123}
+      NOTIFY_DB_USER: ${NOTIFY_DB_USER:-notify_user}
+      NOTIFY_DB_PASSWORD: ${NOTIFY_DB_PASSWORD:-NotifyPass123}
     volumes:
       - oracle-data:/opt/oracle/oradata
       - ./docker/oracle-init:/container-entrypoint-initdb.d:ro
@@ -18,12 +22,62 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
+    restart: unless-stopped
 
   redis:
     image: redis:7
     container_name: lms-redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  lms-service:
+    build: ./lms-service
+    container_name: lms-service
+    depends_on:
+      oracle:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DB_URL: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
+      DB_USER: ${APP_USER:-lms}
+      DB_PASSWORD: ${APP_USER_PASSWORD:-LmsPass123}
+      REDIS_HOST: redis
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-dev-secret-change-me-123456}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key-change-me}
+      NOTIFICATION_URL: http://notification-service:8081
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      JAVA_TOOL_OPTIONS: -Xmx400m
+    restart: unless-stopped
+
+  notification-service:
+    build: ./notification-service
+    container_name: notification-service
+    depends_on:
+      oracle:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DB_URL: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
+      DB_USER: ${NOTIFY_DB_USER:-notify_user}
+      DB_PASSWORD: ${NOTIFY_DB_PASSWORD:-NotifyPass123}
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me-dev-secret-change-me-123456}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-key-change-me}
+      JAVA_TOOL_OPTIONS: -Xmx300m
+    restart: unless-stopped
 
 volumes:
   oracle-data:

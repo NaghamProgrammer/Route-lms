@@ -5,3 +5,8 @@ spring:
     password: ${DB_PASSWORD}
   jpa:
     show-sql: false
+
+# The app runs behind a proxy that terminates HTTPS (for example Codespaces):
+# trust the forwarded headers so generated links use https
+server:
+  forward-headers-strategy: framework

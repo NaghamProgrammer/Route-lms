@@ -33,3 +33,6 @@ app:
     internal-key: ${INTERNAL_API_KEY}
     timeout-seconds: 5
     max-concurrent-calls: 5
+  bootstrap-admin:
+    email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    password: ${BOOTSTRAP_ADMIN_PASSWORD:}
