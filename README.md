@@ -410,3 +410,6 @@ None of the bonus tasks were implemented.
 ## Postman
 
 Import `postman/Route-LMS.postman_collection.json` and `postman/Route-LMS-Local.postman_environment.json`, select the **Route LMS Local** environment, and run **Auth → Login**. A test script on the login request saves the access token in the `token` variable, and the collection sends it as a Bearer token on every other request.
+
+## Deployment
+Behind the Codespaces proxy, the request origin is rewritten, so CORS_ORIGIN holds two comma-separated origins.
