@@ -7,7 +7,7 @@ The system is made of two Spring Boot services, an Oracle database and a Redis c
 - **lms-service** (port 8080): users, authentication, courses, cohorts, enrollment, lesson progress, assignments, grading, certificates and reports.
 - **notification-service** (port 8081): stores notifications (enrolled, graded, certificate issued) and lets each user read their own.
 
-**Deployed Swagger UI:** _add the public URL here after the deployment_
+**Deployed Swagger UI:** https://miniature-space-barnacle-69vrvvr74x9w2rvvp-8080.app.github.dev/swagger-ui.html
 
 ## Tech stack
 
@@ -44,7 +44,7 @@ flowchart LR
 You need Docker (with Compose). Nothing else, and no `.env` file is required for a local run, because every setting has a local-only default.
 
 ```bash
-git clone https://github.com/<your-github-user>/Route-lms.git
+git clone https://github.com/NaghamProgrammer/Route-lms.git
 cd Route-lms
 docker compose up --build
 ```
@@ -412,4 +412,24 @@ None of the bonus tasks were implemented.
 Import `postman/Route-LMS.postman_collection.json` and `postman/Route-LMS-Local.postman_environment.json`, select the **Route LMS Local** environment, and run **Auth → Login**. A test script on the login request saves the access token in the `token` variable, and the collection sends it as a Bearer token on every other request.
 
 ## Deployment
-Behind the Codespaces proxy, the request origin is rewritten, so CORS_ORIGIN holds two comma-separated origins.
+
+The system is deployed with Docker Compose and the `prod` profile on a GitHub Codespace (a cloud machine with Docker).
+
+- **lms-service Swagger UI:** https://miniature-space-barnacle-69vrvvr74x9w2rvvp-8080.app.github.dev/swagger-ui.html
+- **notification-service Swagger UI:** https://miniature-space-barnacle-69vrvvr74x9w2rvvp-8081.app.github.dev/swagger-ui.html
+
+How it was deployed:
+
+1. Create a codespace from the repository (2-core, 8 GB).
+2. Create a `.env` (see `.env.example`) with random secrets, `SPRING_PROFILES_ACTIVE=prod`, the `BOOTSTRAP_ADMIN_*` variables and `CORS_ORIGIN`.
+3. `docker compose up --build -d`
+4. In the **Ports** tab, make ports 8080 and 8081 public.
+5. `bash scripts/seed-demo.sh` creates demo data, because the `prod` profile has no seed data.
+
+Notes:
+
+- **CORS:** the Codespaces proxy rewrites the request origin, so `CORS_ORIGIN` holds two comma-separated origins: the public address of port 8080 and `http://localhost:8080`.
+- **A codespace stops after a period of inactivity.** To bring the system back: open the codespace, run `docker compose up -d`, and check in the **Ports** tab that 8080 and 8081 are still public. The database is kept.
+- **The first admin** is created from `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`. The password is not stored in the repository.
+- **Demo accounts** created by `scripts/seed-demo.sh` (password `Demo12345`): `instructor@demo.com` and `student1@demo.com` … `student4@demo.com`.
+- **Demo data:** two published courses (Spring Boot Essentials requires Java Fundamentals), one completed cohort with two certificates, and two open cohorts.
