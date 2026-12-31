@@ -9,6 +9,10 @@ The system is made of two Spring Boot services, an Oracle database and a Redis c
 
 **Deployed Swagger UI:** https://miniature-space-barnacle-69vrvvr74x9w2rvvp-8080.app.github.dev/swagger-ui.html
 
+## Demo
+
+[![Watch the Demo](https://img.youtube.com/vi/WRWLEQvHZGA/maxresdefault.jpg)](https://youtu.be/WRWLEQvHZGA)
+
 ## Tech stack
 
 Java 21 · Spring Boot 4.2 · Maven · Spring Web · Spring Data JPA (Hibernate) · Oracle Database Free (`ojdbc11`) · Spring Security with BCrypt and stateless JWT (jjwt) · Spring Cache with Redis · Bean Validation · Spring AOP · Lombok · SLF4J · springdoc OpenAPI (Swagger UI) · JUnit 5 and Mockito · Docker and Docker Compose · GitHub Actions
